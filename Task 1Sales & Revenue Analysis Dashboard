@@ -1,0 +1,139 @@
+# ==========================================
+# SALES & REVENUE ANALYSIS DASHBOARD
+# ==========================================
+
+import pandas as pd
+import plotly.express as px
+
+# Load Dataset
+df = pd.read_excel(
+    r"C:\Users\neela\OneDrive\Documents\Sales_Revenue_Analysis_Project.csv.xlsx",
+    sheet_name="SalesData"
+)
+
+# Convert Date Column
+df["Date"] = pd.to_datetime(df["Date"])
+
+# ==========================================
+# DATA PREVIEW
+# ==========================================
+
+print("Dataset Preview")
+display(df.head())
+
+print("Dataset Shape:", df.shape)
+print("Columns:", df.columns.tolist())
+
+# ==========================================
+# KPI CALCULATIONS
+# ==========================================
+
+total_sales = df["Sales"].sum()
+total_profit = df["Profit"].sum()
+total_orders = len(df)
+average_order_value = total_sales / total_orders
+
+print("\n===== KPI SUMMARY =====")
+print("Total Sales:", total_sales)
+print("Total Profit:", total_profit)
+print("Total Orders:", total_orders)
+print("Average Order Value:", round(average_order_value, 2))
+
+# ==========================================
+# MONTHLY SALES TREND
+# ==========================================
+
+monthly_sales = (
+    df.groupby(df["Date"].dt.to_period("M"))["Sales"]
+    .sum()
+    .reset_index()
+)
+
+monthly_sales["Date"] = monthly_sales["Date"].astype(str)
+
+fig1 = px.line(
+    monthly_sales,
+    x="Date",
+    y="Sales",
+    markers=True,
+    title="Monthly Sales Trend"
+)
+
+fig1.show()
+
+# ==========================================
+# SALES BY CATEGORY
+# ==========================================
+
+category_sales = (
+    df.groupby("Category")["Sales"]
+    .sum()
+    .reset_index()
+)
+
+fig2 = px.pie(
+    category_sales,
+    names="Category",
+    values="Sales",
+    title="Sales by Category"
+)
+
+fig2.show()
+
+# ==========================================
+# TOP PRODUCTS ANALYSIS
+# ==========================================
+
+top_products = (
+    df.groupby("Product")["Sales"]
+    .sum()
+    .sort_values(ascending=False)
+    .reset_index()
+)
+
+fig3 = px.bar(
+    top_products,
+    x="Product",
+    y="Sales",
+    title="Top Products by Sales",
+    text_auto=True
+)
+
+fig3.show()
+
+# ==========================================
+# SALES BY REGION
+# ==========================================
+
+region_sales = (
+    df.groupby("Region")["Sales"]
+    .sum()
+    .reset_index()
+)
+
+fig4 = px.bar(
+    region_sales,
+    x="Region",
+    y="Sales",
+    title="Sales by Region",
+    text_auto=True
+)
+
+fig4.show()
+
+# ==========================================
+# BUSINESS INSIGHTS
+# ==========================================
+
+best_region = region_sales.loc[
+    region_sales["Sales"].idxmax(),
+    "Region"
+]
+
+best_product = top_products.iloc[0]["Product"]
+
+print("\n===== BUSINESS INSIGHTS =====")
+print("Highest Revenue Region :", best_region)
+print("Best Selling Product   :", best_product)
+print("Total Revenue Generated:", total_sales)
+print("Total Profit Earned    :", total_profit)
